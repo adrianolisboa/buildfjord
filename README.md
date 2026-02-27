@@ -1,4 +1,4 @@
-## CI Pulse Dashboard
+## Buildfjord
 
 A GitHub-backed dashboard for tracking GitHub Actions across the repositories you care about right now.
 

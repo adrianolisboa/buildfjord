@@ -14,7 +14,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CI Pulse Dashboard",
+  title: "Buildfjord",
   description: "Track GitHub Actions across your repositories in one place.",
 };
 
