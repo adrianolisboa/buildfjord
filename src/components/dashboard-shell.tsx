@@ -803,44 +803,48 @@ export function DashboardShell() {
                       ) : (
                         <>
                           <div
-                            className={`mt-5 inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold uppercase tracking-[0.22em] ${stateStyles(
+                            className={`mt-5 inline-flex max-w-full items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold uppercase tracking-[0.22em] ${stateStyles(
                               status?.state ?? "idle",
                             )}`}
                           >
                             <span
-                              className={`h-2.5 w-2.5 rounded-full ${
+                              className={`h-2.5 w-2.5 shrink-0 rounded-full ${
                                 status?.state === "running" ? "animate-pulse bg-sky-300" : "bg-current"
                               }`}
                             />
-                            {status?.label ?? "Waiting for status"}
+                            <span className="break-words text-left [overflow-wrap:anywhere]">
+                              {status?.label ?? "Waiting for status"}
+                            </span>
                           </div>
 
                           <div className="mt-5 space-y-3 text-sm text-slate-300">
-                            <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-start justify-between gap-3">
                               <span className="text-slate-500">Live workflow</span>
-                              <span className="max-w-[65%] text-right text-white">
+                              <span className="max-w-[68%] text-right text-white [overflow-wrap:anywhere]">
                                 {status?.workflow ?? "No workflow run"}
                               </span>
                             </div>
-                            <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-start justify-between gap-3">
                               <span className="text-slate-500">Branch</span>
-                              <span className="max-w-[65%] text-right text-white">
+                              <span className="max-w-[68%] text-right text-white [overflow-wrap:anywhere]">
                                 {status?.branch ?? "No branch data"}
                               </span>
                             </div>
-                            <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-start justify-between gap-3">
                               <span className="text-slate-500">Triggered by</span>
-                              <span className="max-w-[65%] text-right text-white">{status?.event ?? "N/A"}</span>
+                              <span className="max-w-[68%] text-right text-white [overflow-wrap:anywhere]">
+                                {status?.event ?? "N/A"}
+                              </span>
                             </div>
-                            <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-start justify-between gap-3">
                               <span className="text-slate-500">Updated</span>
-                              <span className="max-w-[65%] text-right text-white">
+                              <span className="max-w-[68%] text-right text-white">
                                 {formatRelativeDate(status?.updatedAt ?? null)}
                               </span>
                             </div>
-                            <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-start justify-between gap-3">
                               <span className="text-slate-500">Last finished</span>
-                              <span className="max-w-[65%] text-right text-white">
+                              <span className="max-w-[68%] text-right text-white [overflow-wrap:anywhere]">
                                 {latestCompleted?.label ?? "No completed run"}
                               </span>
                             </div>
@@ -867,7 +871,7 @@ export function DashboardShell() {
                                 recentRuns.slice(0, 3).map((run) => (
                                   <Link
                                     key={`${repo.fullName}-${run.id ?? run.runNumber ?? run.updatedAt ?? "run"}`}
-                                    className="flex items-center justify-between gap-3 rounded-2xl border border-white/6 px-3 py-3 hover:border-white/12 hover:bg-white/5"
+                                    className="flex items-start justify-between gap-3 rounded-2xl border border-white/6 px-3 py-3 hover:border-white/12 hover:bg-white/5"
                                     href={run.url ?? repo.url}
                                     rel="noreferrer"
                                     target="_blank"
@@ -876,17 +880,17 @@ export function DashboardShell() {
                                       <p className="truncate text-sm font-medium text-white">
                                         {run.workflow ?? "Unnamed workflow"}
                                       </p>
-                                      <p className="mt-1 text-xs text-slate-400">
+                                      <p className="mt-1 text-xs leading-5 text-slate-400 [overflow-wrap:anywhere]">
                                         #{run.runNumber ?? "?"} • {run.event ?? "manual"} • {run.branch ?? "unknown"}
                                       </p>
                                     </div>
-                                    <div className="text-right">
+                                    <div className="min-w-[6.5rem] shrink-0 text-right">
                                       <span
-                                        className={`inline-flex rounded-full border px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] ${stateStyles(
+                                        className={`inline-flex max-w-full justify-center rounded-full border px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] ${stateStyles(
                                           run.state,
                                         )}`}
                                       >
-                                        {run.label}
+                                        <span className="[overflow-wrap:anywhere]">{run.label}</span>
                                       </span>
                                       <p className="mt-1 text-[11px] text-slate-500">
                                         {formatRelativeDate(run.updatedAt)}

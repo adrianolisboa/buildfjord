@@ -1,6 +1,6 @@
 # Buildfjord
 
-![Buildfjord preview](./public/buildfjord-preview.svg)
+![Buildfjord preview](./public/buildfjord-preview.png)
 
 Buildfjord is a GitHub Actions dashboard built to make repository health visible without drowning you in tooling overhead.
 
