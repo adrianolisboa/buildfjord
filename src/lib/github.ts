@@ -1,5 +1,7 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import type { RepoStatusSnapshot, RepositorySummary, WorkflowSnapshot } from "@/lib/dashboard-types";
+import { getServerSession, sessionCookie } from "@/lib/server-session";
 
 type GitHubRepo = {
   full_name: string;
@@ -28,6 +30,9 @@ type WorkflowRun = {
 
 type AuthenticatedSession = {
   accessToken: string;
+  login: string;
+  avatarUrl: string;
+  name: string | null;
 };
 
 export async function githubRequest<T>(path: string, token: string) {
@@ -49,30 +54,16 @@ export async function githubRequest<T>(path: string, token: string) {
   return (await response.json()) as T;
 }
 
-function readAccessTokenFromRequest(request: Request) {
-  const authorization = request.headers.get("authorization");
+export async function requireGitHubSession(): Promise<AuthenticatedSession | null> {
+  const store = await cookies();
+  const sessionId = store.get(sessionCookie.name)?.value;
+  const session = await getServerSession(sessionId);
 
-  if (authorization?.startsWith("Bearer ")) {
-    return authorization.slice("Bearer ".length).trim();
-  }
-
-  const tokenFromQuery = new URL(request.url).searchParams.get("token");
-
-  if (tokenFromQuery) {
-    return tokenFromQuery.trim();
-  }
-
-  return null;
-}
-
-export async function requireGitHubSession(request: Request): Promise<AuthenticatedSession | null> {
-  const accessToken = readAccessTokenFromRequest(request);
-
-  if (!accessToken) {
+  if (!session) {
     return null;
   }
 
-  return { accessToken };
+  return session;
 }
 
 export function unauthorizedResponse() {

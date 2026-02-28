@@ -1,50 +1,62 @@
 # Buildfjord
 
-Buildfjord is a local-first GitHub Actions dashboard for people who want fast visibility into repository health without adding backend infrastructure first.
+![Buildfjord preview](./public/buildfjord-preview.svg)
 
-It connects through your existing GitHub CLI session, stores the token and tracked repositories in the browser, and keeps the UI focused on active runs, fresh failures, and the repositories you actually care about.
+Buildfjord is a GitHub Actions dashboard built to make repository health visible without drowning you in tooling overhead.
+
+It gives you a focused board for the repositories that matter right now, keeps live pipeline signal front and center, and uses a safer server-managed session flow instead of exposing GitHub tokens to browser storage.
+
+If you want a simple way to watch builds across a handful of repositories, this is the point of the project.
 
 ## Why Buildfjord
 
-- Local-first setup: no database, no local OAuth app setup, no manual token env vars
-- Fast signal: live pipeline updates, failure surfacing, and recent run context in one board
-- Focused workflow: track only the repositories you choose, then keep them ordered by the latest run activity
-- Practical foundation: includes tests, linting, and a GitHub Actions CI workflow so the repo is ready to evolve in public
+- Focused workflow signal instead of a generic CI dashboard
+- GitHub OAuth app flow with server-managed sessions
+- Local-first development with a clean path toward public deployment
+- Live workflow updates, recent run context, and fast failure visibility
+- CI, security checks, tests, and repo hygiene already in place
 
-## Current Features
+## Feature Highlights
 
-- Login using your local `gh auth` session
-- Browser-local storage for the GitHub token and tracked repositories
-- Searchable repository picker in a modal
-- Tracked repository cards ordered by recent workflow activity
-- Live status updates for running workflows
-- Recent run history per repository
-- Failure alerts and a `Needs attention` summary
-- CI workflow that runs lint, tests, and build
+- GitHub OAuth sign-in
+- Server-managed session cookie for GitHub access
+- Searchable repository picker modal
+- Tracked repository cards ordered by recent run activity
+- Live status streaming for active workflows
+- Recent runs per repository
+- Failure alerts plus a `Needs attention` summary
+- Responsive layout with desktop and mobile support
 
-## How It Works
+## Quick Start
 
-1. You authenticate locally with GitHub CLI:
+Getting Buildfjord running locally is straightforward:
+
+### 1. Create a GitHub OAuth app
+
+Use this callback URL for local development:
 
 ```bash
-gh auth login
+http://localhost:3000/api/auth/github/callback
 ```
 
-2. Buildfjord reads that token through the local login route when you click `Login With GitHub`.
+You can create the app in [GitHub Developer Settings](https://github.com/settings/developers).
 
-3. The app stores the token in `localStorage`, fetches repository and workflow data from the GitHub API, and keeps your tracked repository list in `localStorage` too.
+### 2. Configure local environment variables
 
-This keeps setup simple for local use, but it also means the GitHub token is stored in the browser. That tradeoff is intentional for now and should be revisited before a broader public deployment.
+Copy the example file:
 
-## Getting Started
+```bash
+cp .env.example .env.local
+```
 
-### Requirements
+Then add your real GitHub OAuth credentials to `.env.local`:
 
-- Node.js 22+
-- npm 11+
-- GitHub CLI (`gh`) installed and authenticated
+```bash
+GITHUB_CLIENT_ID=your_real_client_id
+GITHUB_CLIENT_SECRET=your_real_client_secret
+```
 
-### Run locally
+### 3. Install and run
 
 ```bash
 npm install
@@ -53,6 +65,10 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+### 4. Click `Login With GitHub`
+
+Buildfjord will send you through the GitHub OAuth flow and create a server-managed session when you come back.
+
 ## Scripts
 
 ```bash
@@ -60,42 +76,53 @@ npm run dev
 npm run lint
 npm run test
 npm run test:watch
+npm run security:check
+npm run ci:check
 npm run build
 ```
 
-## CI
+## CI And Security
 
-The repository includes a GitHub Actions workflow at [.github/workflows/ci.yml](/Users/ibot/Projects/buildfjord/.github/workflows/ci.yml) that runs:
+Buildfjord includes:
 
-- `npm ci`
-- `npm run lint`
-- `npm run test`
-- `npm run build`
+- GitHub Actions CI for lint, test, and build
+- `npm audit` enforcement through `npm run security:check`
+- Dependabot configuration for npm and GitHub Actions updates
 
-on pushes to `main` and on pull requests.
+## Project Structure
 
-## Architecture Notes
+- `src/components` for UI components
+- `src/app/api` for auth and GitHub API routes
+- `src/lib` for domain helpers and server session handling
+- `public` for repo and product assets
+- `.github` for CI and repository automation
 
-- Framework: Next.js App Router
-- Styling: Tailwind CSS v4 with custom global theme tokens
-- Tests: Vitest
-- Data source: GitHub REST API
-- Auth model: local GitHub CLI token, then browser-local persistence
-- Persistence model: browser `localStorage`
+## Public Readiness Status
 
-## Security Note
+The project is substantially closer to public-ready now:
 
-Buildfjord is optimized for local, personal use right now. Because it stores the GitHub token in `localStorage` and uses that token in client-initiated requests, it is not yet the right shape for a hardened multi-user deployment.
+- MIT licensed
+- contributor docs and templates added
+- server-side session handling in place
+- baseline UI and domain tests in place
 
-If you later turn this into a broader public product, the next step should be moving token handling to a server-side auth/session model.
+The main remaining production concern is replacing the local file-backed session store with a shared deployment-ready session backend when you move beyond a single-instance setup.
 
-## Roadmap
+## Friendly Notes
 
-- Replace browser-local token storage with a safer server-managed session flow
-- Add richer tests around UI behavior and modal interactions
-- Add deploy-ready persistence for tracked repositories when multi-device sync is needed
-- Add webhook-driven updates to reduce reliance on refresh polling inside the stream route
+- The GitHub OAuth app is only needed once per local setup
+- The callback URL must match exactly
+- Your tracked repository list stays in browser storage for convenience
+- Your GitHub token stays on the server side after login
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+## Security
+
+See [SECURITY.md](./SECURITY.md).
 
 ## License
 
-MIT. See [LICENSE](/Users/ibot/Projects/buildfjord/LICENSE).
+MIT. See [LICENSE](./LICENSE).

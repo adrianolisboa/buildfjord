@@ -10,7 +10,7 @@ function toMessage(event: string, payload: unknown) {
 }
 
 export async function GET(request: Request) {
-  const session = await requireGitHubSession(request);
+  const session = await requireGitHubSession();
 
   if (!session) {
     return unauthorizedResponse();

@@ -1,33 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getRepositoryStatuses, listRepositories, requireGitHubSession } from "@/lib/github";
-
-describe("requireGitHubSession", () => {
-  it("reads the bearer token from the authorization header", async () => {
-    const request = new Request("http://localhost/api/github/repos", {
-      headers: {
-        Authorization: "Bearer test-token",
-      },
-    });
-
-    await expect(requireGitHubSession(request)).resolves.toEqual({
-      accessToken: "test-token",
-    });
-  });
-
-  it("falls back to the token query parameter", async () => {
-    const request = new Request("http://localhost/api/github/stream?token=query-token");
-
-    await expect(requireGitHubSession(request)).resolves.toEqual({
-      accessToken: "query-token",
-    });
-  });
-
-  it("returns null when no token is present", async () => {
-    const request = new Request("http://localhost/api/github/status");
-
-    await expect(requireGitHubSession(request)).resolves.toBeNull();
-  });
-});
+import { getRepositoryStatuses, listRepositories } from "@/lib/github";
 
 describe("listRepositories", () => {
   afterEach(() => {

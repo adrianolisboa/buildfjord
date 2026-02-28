@@ -14,8 +14,13 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Buildfjord",
-  description: "Track GitHub Actions across your repositories in one place.",
+  applicationName: "Buildfjord",
+  title: {
+    default: "Buildfjord",
+    template: "%s | Buildfjord",
+  },
+  description: "A focused GitHub Actions dashboard for tracking the repositories that matter right now.",
+  keywords: ["GitHub Actions", "CI dashboard", "pipeline monitoring", "Next.js"],
 };
 
 export default function RootLayout({

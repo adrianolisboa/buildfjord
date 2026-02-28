@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { listRepositories, requireGitHubSession, unauthorizedResponse } from "@/lib/github";
 
-export async function GET(request: Request) {
-  const session = await requireGitHubSession(request);
+export async function GET() {
+  const session = await requireGitHubSession();
 
   if (!session) {
     return unauthorizedResponse();

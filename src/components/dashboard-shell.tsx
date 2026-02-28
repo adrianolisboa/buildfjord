@@ -12,13 +12,9 @@ import {
   useState,
 } from "react";
 import type { RepoStatusSnapshot, RepositorySummary, WorkflowSnapshot } from "@/lib/dashboard-types";
-import {
-  LOCAL_GITHUB_SESSION_KEY,
-  LOCAL_TRACKED_REPOS_KEY,
-} from "@/lib/local-client-storage";
+import { LOCAL_TRACKED_REPOS_KEY } from "@/lib/local-client-storage";
 
 type Session = {
-  accessToken: string;
   login: string;
   avatarUrl: string;
   name: string | null;
@@ -32,28 +28,6 @@ type FailureAlert = {
 };
 
 type StreamState = "idle" | "connecting" | "live" | "degraded";
-
-function readStoredSession() {
-  const raw = window.localStorage.getItem(LOCAL_GITHUB_SESSION_KEY);
-
-  if (!raw) {
-    return null;
-  }
-
-  try {
-    const parsed = JSON.parse(raw) as Session;
-
-    if (!parsed?.accessToken || !parsed?.login) {
-      window.localStorage.removeItem(LOCAL_GITHUB_SESSION_KEY);
-      return null;
-    }
-
-    return parsed;
-  } catch {
-    window.localStorage.removeItem(LOCAL_GITHUB_SESSION_KEY);
-    return null;
-  }
-}
 
 function readTrackedRepos() {
   const raw = window.localStorage.getItem(LOCAL_TRACKED_REPOS_KEY);
@@ -240,7 +214,7 @@ export function DashboardShell() {
     setStatusLoading(false);
   });
 
-  const fetchSnapshot = useEffectEvent(async (activeSession: Session, repos: string[]) => {
+  const fetchSnapshot = useEffectEvent(async (repos: string[]) => {
     if (repos.length === 0) {
       setStatuses({});
       setLastUpdateAt(null);
@@ -254,12 +228,7 @@ export function DashboardShell() {
       const query = new URLSearchParams({
         repos: repos.join(","),
       });
-      const response = await fetch(`/api/github/status?${query.toString()}`, {
-        headers: {
-          Authorization: `Bearer ${activeSession.accessToken}`,
-        },
-        cache: "no-store",
-      });
+      const response = await fetch(`/api/github/status?${query.toString()}`, { cache: "no-store" });
 
       if (!response.ok) {
         throw new Error("Unable to load workflow statuses.");
@@ -274,17 +243,52 @@ export function DashboardShell() {
   });
 
   useEffect(() => {
-    const nextSession = readStoredSession();
     const nextTrackedRepos = readTrackedRepos();
-
-    setSession(nextSession);
     setTrackedRepos(nextTrackedRepos);
 
-    if (nextSession && "Notification" in window && Notification.permission === "default") {
-      void Notification.requestPermission();
+    let cancelled = false;
+
+    async function loadSession() {
+      try {
+        const response = await fetch("/api/session", { cache: "no-store" });
+
+        if (response.status === 401) {
+          if (!cancelled) {
+            setSession(null);
+          }
+
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error("Unable to load session.");
+        }
+
+        const data = (await response.json()) as { session: Session };
+
+        if (!cancelled) {
+          setSession(data.session);
+
+          if ("Notification" in window && Notification.permission === "default") {
+            void Notification.requestPermission();
+          }
+        }
+      } catch (sessionError) {
+        if (!cancelled) {
+          setError(sessionError instanceof Error ? sessionError.message : "Unable to load session.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
     }
 
-    setLoading(false);
+    void loadSession();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -297,7 +301,6 @@ export function DashboardShell() {
       return;
     }
 
-    const activeSession = session;
     let cancelled = false;
 
     async function loadRepositories() {
@@ -305,12 +308,7 @@ export function DashboardShell() {
       setError(null);
 
       try {
-        const response = await fetch("/api/github/repos", {
-          headers: {
-            Authorization: `Bearer ${activeSession.accessToken}`,
-          },
-          cache: "no-store",
-        });
+        const response = await fetch("/api/github/repos", { cache: "no-store" });
 
         if (!response.ok) {
           throw new Error("Unable to load repositories.");
@@ -361,7 +359,6 @@ export function DashboardShell() {
 
     const query = new URLSearchParams({
       repos: trackedRepos.join(","),
-      token: session.accessToken,
     });
     const eventSource = new EventSource(`/api/github/stream?${query.toString()}`);
 
@@ -386,7 +383,7 @@ export function DashboardShell() {
     eventSource.addEventListener("error", () => {
       setStreamState("degraded");
       eventSource.close();
-      void fetchSnapshot(session, trackedRepos);
+      void fetchSnapshot(trackedRepos);
     });
 
     return () => {
@@ -429,7 +426,6 @@ export function DashboardShell() {
       return;
     }
 
-    const activeSession = session;
     const query = deferredSearchQuery.trim().toLowerCase();
     const matchingRepos = query
       ? reposToAdd.filter((repo) => {
@@ -454,12 +450,7 @@ export function DashboardShell() {
         const params = new URLSearchParams({
           repos: targetRepos.join(","),
         });
-        const response = await fetch(`/api/github/status?${params.toString()}`, {
-          headers: {
-            Authorization: `Bearer ${activeSession.accessToken}`,
-          },
-          cache: "no-store",
-        });
+        const response = await fetch(`/api/github/status?${params.toString()}`, { cache: "no-store" });
 
         if (!response.ok) {
           throw new Error("Unable to load repository activity.");
@@ -531,7 +522,7 @@ export function DashboardShell() {
   }
 
   return (
-    <main className="relative mx-auto flex min-h-screen w-full max-w-7xl flex-col px-5 py-6 sm:px-8 lg:px-10">
+    <main className="relative mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-4 sm:px-6 sm:py-6 lg:px-10">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-0 top-0 h-56 w-56 rounded-full bg-orange-400/10 blur-3xl"
@@ -541,17 +532,17 @@ export function DashboardShell() {
         className="pointer-events-none absolute right-10 top-12 h-64 w-64 rounded-full bg-sky-400/10 blur-3xl"
       />
 
-      <section className="panel relative overflow-hidden rounded-[2rem] px-6 py-6 sm:px-8 sm:py-8">
+      <section className="panel relative overflow-hidden rounded-[2rem] px-5 py-5 sm:px-8 sm:py-8">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl">
+        <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,31rem)] lg:items-start lg:gap-6">
+          <div className="max-w-3xl lg:max-w-none lg:pr-4">
             {session ? (
               <>
                 <p className="font-mono text-xs uppercase tracking-[0.35em] text-orange-200/75">
                   GitHub Actions radar
                 </p>
                 <h1 className="mt-3 text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl">Buildfjord</h1>
-                <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">
+                <p className="mt-4 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
                   Watch active pipelines, spot failures early, and keep your key repositories in one focused board.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
@@ -562,7 +553,7 @@ export function DashboardShell() {
                     Live workflow status
                   </span>
                   <span className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-300">
-                    GitHub CLI auth
+                    GitHub OAuth
                   </span>
                 </div>
               </>
@@ -574,9 +565,9 @@ export function DashboardShell() {
                 <h1 className="mt-3 text-4xl font-semibold tracking-[-0.04em] text-white sm:text-6xl">
                   Keep your CI visible while the code keeps moving.
                 </h1>
-                <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">
-                  Sign in with your local GitHub session, store your token in this browser, and keep the repo board
-                  saved locally without adding any env tokens or database setup.
+                <p className="mt-4 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
+                  Sign in with GitHub, keep credentials on the server, and use a focused board without adding a
+                  database to get started.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <span className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-300">
@@ -594,8 +585,8 @@ export function DashboardShell() {
           </div>
 
           {session ? (
-            <div className="grid gap-4 lg:min-w-[30rem] lg:grid-cols-[1.15fr_0.85fr]">
-              <div className="glass rounded-3xl px-5 py-4">
+            <div className="grid items-stretch gap-4 sm:grid-cols-2">
+              <div className="glass h-full rounded-3xl px-5 py-4">
                 <div className="flex items-center justify-between gap-3">
                   <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-slate-400">Signal</p>
                   <span
@@ -610,51 +601,36 @@ export function DashboardShell() {
                     {streamState}
                   </span>
                 </div>
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  <div className="rounded-3xl border border-white/8 bg-black/15 p-4">
-                    <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Tracked</p>
-                    <p className="mt-3 text-3xl font-semibold text-white">{visibleRepoCards.length}</p>
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div className="rounded-3xl border border-white/8 bg-black/15 px-4 py-3">
+                    <p className="text-[11px] uppercase tracking-[0.22em] text-slate-400">Tracked</p>
+                    <p className="mt-2 text-3xl font-semibold leading-none text-white">{visibleRepoCards.length}</p>
                   </div>
-                  <div className="rounded-3xl border border-white/8 bg-black/15 p-4">
-                    <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Failures</p>
-                    <p className="mt-3 text-3xl font-semibold text-rose-200">{failingRepos.length}</p>
+                  <div className="rounded-3xl border border-white/8 bg-black/15 px-4 py-3">
+                    <p className="text-[11px] uppercase tracking-[0.22em] text-slate-400">Failures</p>
+                    <p className="mt-2 text-3xl font-semibold leading-none text-rose-200">{failingRepos.length}</p>
                   </div>
                 </div>
-                <p className="mt-4 text-sm text-slate-300">
+                <p className="mt-3 text-sm text-slate-300">
                   {statusLoading ? "Refreshing status..." : `Last update ${formatRelativeDate(lastUpdateAt)}`}
                 </p>
-                {failingRepos.length > 0 ? (
-                  <div className="mt-4 rounded-3xl border border-rose-300/18 bg-rose-300/8 px-4 py-3 text-left">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-rose-100/80">
-                      Needs attention
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {failingRepos.slice(0, 3).map((repo) => (
-                        <span
-                          key={repo.fullName}
-                          className="rounded-full border border-rose-300/20 bg-rose-300/10 px-2.5 py-1.5 text-[11px] font-medium text-rose-100"
-                        >
-                          {repo.fullName}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
               </div>
 
-              <div className="glass rounded-3xl px-5 py-4 text-right">
+              <div className="glass flex h-full flex-col justify-between rounded-3xl px-5 py-4">
+                <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-slate-400">Connected</p>
-                <div className="mt-3 flex items-center justify-end gap-3">
-                  <Image
-                    alt={session.login}
-                    className="h-11 w-11 rounded-2xl border border-white/10"
-                    height={44}
-                    src={session.avatarUrl}
-                    width={44}
-                  />
-                  <div>
-                    <p className="text-sm font-medium text-white">{session.name ?? session.login}</p>
-                    <p className="text-xs text-slate-400">@{session.login}</p>
+                  <div className="mt-3 flex items-center gap-3">
+                    <Image
+                      alt={session.login}
+                      className="h-11 w-11 rounded-2xl border border-white/10"
+                      height={44}
+                      src={session.avatarUrl}
+                      width={44}
+                    />
+                    <div>
+                      <p className="text-sm font-medium text-white">{session.name ?? session.login}</p>
+                      <p className="text-xs text-slate-400">@{session.login}</p>
+                    </div>
                   </div>
                 </div>
                 <Link
@@ -667,7 +643,7 @@ export function DashboardShell() {
             </div>
           ) : (
             <a
-              className="inline-flex items-center gap-3 rounded-full border border-orange-300/25 bg-orange-400/14 px-5 py-3 text-sm font-semibold text-orange-50 shadow-[0_0_0_1px_rgba(251,146,60,0.12)] hover:-translate-y-0.5 hover:bg-orange-400/18"
+              className="inline-flex items-center gap-3 self-start rounded-full border border-orange-300/25 bg-orange-400/14 px-5 py-3 text-sm font-semibold text-orange-50 shadow-[0_0_0_1px_rgba(251,146,60,0.12)] hover:-translate-y-0.5 hover:bg-orange-400/18"
               href="/api/auth/github/login"
             >
               Login With GitHub
@@ -678,7 +654,7 @@ export function DashboardShell() {
       </section>
 
       {alerts.length > 0 ? (
-        <section className="pointer-events-none fixed right-5 top-5 z-20 flex w-full max-w-sm flex-col gap-3">
+        <section className="pointer-events-none fixed inset-x-4 top-4 z-20 flex max-w-none flex-col gap-3 md:right-5 md:left-auto md:top-5 md:w-full md:max-w-sm">
           {alerts.map((alert) => (
             <div
               key={alert.id}
@@ -715,13 +691,13 @@ export function DashboardShell() {
                 <p className="font-mono text-xs uppercase tracking-[0.28em] text-slate-400">Pipeline board</p>
                 <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-white">Tracked repositories</h2>
               </div>
-              <div className="flex items-center gap-3">
-                <div className="text-right">
+              <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+                <div className="text-left sm:text-right">
                   <p className="text-xs text-slate-400">{repoLoading ? "Syncing repos..." : "Saved locally"}</p>
                   <p className="mt-1 text-xs text-slate-500">Tracked repos stay in this browser</p>
                 </div>
                 <button
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={repoLoading}
                   onClick={() => setIsPickerOpen(true)}
                   type="button"
@@ -1043,15 +1019,76 @@ export function DashboardShell() {
       ) : (
         <section className="glass mt-6 rounded-[1.75rem] px-6 py-10 sm:px-8">
           <p className="font-mono text-xs uppercase tracking-[0.3em] text-slate-400">Setup</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-white">Use your local GitHub login</h2>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
-            Buildfjord now reads your existing local <span className="font-mono text-orange-200">gh auth</span> session.
-            Click the login button above and the app will store the GitHub token in this browser automatically. If the
-            route says GitHub CLI is not authenticated, run <span className="font-mono text-orange-200">gh auth login</span>
-            once in your terminal and retry.
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-white">Connect your GitHub account</h2>
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-3xl border border-white/8 bg-black/15 px-4 py-4">
+              <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-orange-200/80">Step 1</p>
+              <p className="mt-2 text-sm font-semibold text-white">Create a GitHub OAuth app</p>
+              <p className="mt-2 text-sm leading-6 text-slate-400">
+                In GitHub Developer Settings, register a new OAuth app for Buildfjord.
+              </p>
+            </div>
+            <div className="rounded-3xl border border-white/8 bg-black/15 px-4 py-4">
+              <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-orange-200/80">Step 2</p>
+              <p className="mt-2 text-sm font-semibold text-white">Set the callback URL</p>
+              <p className="mt-2 text-sm leading-6 text-slate-400">
+                Use{" "}
+                <span className="font-mono text-orange-200">http://localhost:3000/api/auth/github/callback</span>.
+              </p>
+            </div>
+            <div className="rounded-3xl border border-white/8 bg-black/15 px-4 py-4">
+              <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-orange-200/80">Step 3</p>
+              <p className="mt-2 text-sm font-semibold text-white">Add your client keys locally</p>
+              <p className="mt-2 text-sm leading-6 text-slate-400">
+                Put <span className="font-mono text-orange-200">GITHUB_CLIENT_ID</span> and{" "}
+                <span className="font-mono text-orange-200">GITHUB_CLIENT_SECRET</span> in your local env, then log in.
+              </p>
+            </div>
+          </div>
+          <p className="mt-5 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
+            Buildfjord keeps the GitHub token in a server-managed session, so your browser never stores the raw token.
           </p>
         </section>
       )}
+
+      <footer className="mt-8 border-t border-white/8 px-1 py-8 text-slate-400">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-slate-500">Buildfjord</p>
+            <p className="mt-3 text-sm leading-7 text-slate-300">
+              Local-first workflow signal for GitHub Actions. No trackers, no database, and a tighter path from broken
+              pipeline to action.
+            </p>
+          </div>
+          <div className="text-left sm:text-right">
+            <p className="text-sm text-slate-300">
+              Made with care by{" "}
+              <Link
+                className="text-orange-200 hover:text-orange-100"
+                href="https://adrianolisboa.com"
+                rel="noreferrer"
+                target="_blank"
+              >
+                Adriano Lisboa
+              </Link>
+            </p>
+            <div className="mt-3 flex flex-wrap gap-3 text-xs sm:justify-end">
+              <Link
+                className="text-slate-400 hover:text-white"
+                href="https://github.com/adrianolisboa/buildfjord"
+                rel="noreferrer"
+                target="_blank"
+              >
+                GitHub
+              </Link>
+              <Link className="text-slate-400 hover:text-white" href="/api/auth/github/login">
+                Reconnect
+              </Link>
+              <span className="text-slate-500">© 2026</span>
+            </div>
+          </div>
+        </div>
+      </footer>
     </main>
   );
 }

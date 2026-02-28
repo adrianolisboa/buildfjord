@@ -1,0 +1,74 @@
+<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="120" y1="80" x2="1480" y2="820" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#081225"/>
+      <stop offset="1" stop-color="#020617"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1320 180) rotate(132) scale(420 300)">
+      <stop stop-color="#38BDF8" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(340 120) rotate(42) scale(420 260)">
+      <stop stop-color="#FB923C" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FB923C" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="900" rx="0" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#glowA)"/>
+  <rect width="1600" height="900" fill="url(#glowB)"/>
+
+  <rect x="60" y="60" width="1480" height="780" rx="36" fill="#09152B" stroke="rgba(148,163,184,0.18)"/>
+  <rect x="95" y="95" width="930" height="210" rx="28" fill="#0B1833" stroke="rgba(148,163,184,0.15)"/>
+  <rect x="1055" y="95" width="230" height="210" rx="28" fill="#0B1833" stroke="rgba(148,163,184,0.15)"/>
+  <rect x="1315" y="95" width="190" height="210" rx="28" fill="#0B1833" stroke="rgba(148,163,184,0.15)"/>
+
+  <text x="135" y="145" fill="#FDBA74" font-size="18" font-family="monospace" letter-spacing="7">GITHUB ACTIONS RADAR</text>
+  <text x="135" y="220" fill="#F8FAFC" font-size="64" font-weight="700" font-family="Arial, sans-serif">Buildfjord</text>
+  <text x="135" y="275" fill="#CBD5E1" font-size="30" font-family="Arial, sans-serif">A focused GitHub Actions dashboard for the repositories that matter right now.</text>
+
+  <rect x="135" y="330" width="180" height="46" rx="23" fill="#17233D" stroke="rgba(148,163,184,0.18)"/>
+  <rect x="328" y="330" width="250" height="46" rx="23" fill="#17233D" stroke="rgba(148,163,184,0.18)"/>
+  <rect x="592" y="330" width="210" height="46" rx="23" fill="#17233D" stroke="rgba(148,163,184,0.18)"/>
+  <text x="160" y="359" fill="#E2E8F0" font-size="16" font-family="monospace" letter-spacing="3">LOCAL-FIRST</text>
+  <text x="357" y="359" fill="#E2E8F0" font-size="16" font-family="monospace" letter-spacing="3">LIVE WORKFLOW STATUS</text>
+  <text x="623" y="359" fill="#E2E8F0" font-size="16" font-family="monospace" letter-spacing="3">GITHUB OAUTH</text>
+
+  <text x="1088" y="135" fill="#94A3B8" font-size="18" font-family="monospace" letter-spacing="6">SIGNAL</text>
+  <rect x="1190" y="112" width="78" height="34" rx="17" fill="#0B2A25" stroke="#0F766E"/>
+  <text x="1210" y="135" fill="#A7F3D0" font-size="16" font-family="Arial, sans-serif" font-weight="700">LIVE</text>
+
+  <rect x="1088" y="170" width="88" height="92" rx="24" fill="#091120" stroke="rgba(148,163,184,0.15)"/>
+  <rect x="1188" y="170" width="88" height="92" rx="24" fill="#091120" stroke="rgba(148,163,184,0.15)"/>
+  <text x="1112" y="197" fill="#94A3B8" font-size="16" font-family="monospace" letter-spacing="4">TRACKED</text>
+  <text x="1130" y="242" fill="#F8FAFC" font-size="44" font-family="Arial, sans-serif" font-weight="700">6</text>
+  <text x="1211" y="197" fill="#94A3B8" font-size="16" font-family="monospace" letter-spacing="4">FAIL</text>
+  <text x="1228" y="242" fill="#FECDD3" font-size="44" font-family="Arial, sans-serif" font-weight="700">1</text>
+  <text x="1088" y="285" fill="#CBD5E1" font-size="22" font-family="Arial, sans-serif">Last update just now</text>
+
+  <text x="1345" y="135" fill="#94A3B8" font-size="18" font-family="monospace" letter-spacing="6">CONNECTED</text>
+  <circle cx="1370" cy="195" r="26" fill="#334155"/>
+  <text x="1410" y="188" fill="#F8FAFC" font-size="24" font-family="Arial, sans-serif" font-weight="700">Adriano</text>
+  <text x="1410" y="218" fill="#94A3B8" font-size="18" font-family="Arial, sans-serif">@adrianolisboa</text>
+
+  <text x="95" y="360" fill="#94A3B8" font-size="18" font-family="monospace" letter-spacing="7">PIPELINE BOARD</text>
+  <text x="95" y="420" fill="#F8FAFC" font-size="52" font-family="Arial, sans-serif" font-weight="700">Tracked repositories</text>
+
+  <rect x="95" y="460" width="1410" height="90" rx="26" fill="#2A1D2E" stroke="rgba(251,113,133,0.25)"/>
+  <text x="125" y="500" fill="#FECDD3" font-size="18" font-family="monospace" letter-spacing="5">NEEDS ATTENTION</text>
+  <text x="125" y="530" fill="#F8FAFC" font-size="24" font-family="Arial, sans-serif">1 repository is failing right now.</text>
+
+  <rect x="95" y="585" width="430" height="195" rx="30" fill="#0B1833" stroke="rgba(148,163,184,0.15)"/>
+  <rect x="555" y="585" width="430" height="195" rx="30" fill="#0B1833" stroke="rgba(148,163,184,0.15)"/>
+  <rect x="1015" y="585" width="430" height="195" rx="30" fill="#0B1833" stroke="rgba(148,163,184,0.15)"/>
+
+  <text x="130" y="635" fill="#F8FAFC" font-size="34" font-family="Arial, sans-serif" font-weight="700">acme/platform</text>
+  <text x="590" y="635" fill="#F8FAFC" font-size="34" font-family="Arial, sans-serif" font-weight="700">adrianolisboa/pausar</text>
+  <text x="1050" y="635" fill="#F8FAFC" font-size="34" font-family="Arial, sans-serif" font-weight="700">adrianolisboa/buildfjord</text>
+  <text x="130" y="690" fill="#A7F3D0" font-size="22" font-family="Arial, sans-serif" font-weight="700">SUCCESS</text>
+  <text x="590" y="690" fill="#FECDD3" font-size="22" font-family="Arial, sans-serif" font-weight="700">FAILURE</text>
+  <text x="1050" y="690" fill="#A7F3D0" font-size="22" font-family="Arial, sans-serif" font-weight="700">SUCCESS</text>
+  <text x="130" y="735" fill="#CBD5E1" font-size="20" font-family="Arial, sans-serif">Live workflow · Release Verify</text>
+  <text x="590" y="735" fill="#CBD5E1" font-size="20" font-family="Arial, sans-serif">Live workflow · TestFlight</text>
+  <text x="1050" y="735" fill="#CBD5E1" font-size="20" font-family="Arial, sans-serif">Live workflow · CI</text>
+</svg>
