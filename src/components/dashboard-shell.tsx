@@ -792,7 +792,14 @@ export function DashboardShell() {
                             {repo.private ? "Private repo" : "Public repo"}
                           </p>
                           <h3 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-white">
-                            {repo.fullName}
+                            <Link
+                              className="transition-colors hover:text-orange-100"
+                              href={repo.url}
+                              rel="noreferrer"
+                              target="_blank"
+                            >
+                              {repo.fullName}
+                            </Link>
                           </h3>
                         </div>
                         <button
@@ -1083,7 +1090,7 @@ export function DashboardShell() {
           </div>
           <div className="text-left sm:text-right">
             <p className="text-sm text-slate-300">
-              Made with care by{" "}
+              Made with ❤️ by{" "}
               <Link
                 className="text-orange-200 hover:text-orange-100"
                 href="https://adrianolisboa.com"
