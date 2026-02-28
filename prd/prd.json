@@ -1,0 +1,135 @@
+{
+  "appName": "Buildfjord",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Authenticate with GitHub using the local CLI session",
+      "priority": 1,
+      "passes": true,
+      "acceptanceCriteria": [
+        "User can start GitHub login from the dashboard",
+        "Login route can read the local GitHub CLI token when available",
+        "Session includes enough data to identify the connected GitHub user",
+        "Logout clears the browser-local session"
+      ],
+      "notes": "Implemented by reading the local `gh auth` session and storing the token in browser localStorage."
+    },
+    {
+      "id": "US-002",
+      "title": "List accessible repositories for the authenticated user",
+      "priority": 2,
+      "passes": true,
+      "acceptanceCriteria": [
+        "Dashboard loads repositories available to the authenticated GitHub account",
+        "Private repositories are included when the OAuth token permits access",
+        "Repositories are sorted in a useful default order",
+        "Repository metadata includes owner, name, and repository URL"
+      ],
+      "notes": "Current implementation loads up to 100 repos via the GitHub REST API."
+    },
+    {
+      "id": "US-003",
+      "title": "Select which repositories appear on the dashboard",
+      "priority": 3,
+      "passes": true,
+      "acceptanceCriteria": [
+        "User can add a repository from the available list",
+        "User can remove a repository from the tracked set",
+        "Tracked repositories do not duplicate",
+        "Selection persists locally between page reloads"
+      ],
+      "notes": "Selections are stored in browser localStorage for now."
+    },
+    {
+      "id": "US-004",
+      "title": "Show a status card for each tracked repository",
+      "priority": 4,
+      "passes": true,
+      "acceptanceCriteria": [
+        "Each selected repository renders as a distinct card",
+        "Card shows repository name and quick links",
+        "Card reflects the latest relevant workflow run",
+        "Card handles the no-runs case gracefully"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "US-005",
+      "title": "Display live workflow state for in-progress pipelines",
+      "priority": 5,
+      "passes": true,
+      "acceptanceCriteria": [
+        "If a workflow is queued or in progress, the card highlights that run",
+        "Running state is visually distinct from success and failure states",
+        "Dashboard refreshes automatically without a full page reload",
+        "User can open the active GitHub Actions run directly"
+      ],
+      "notes": "Currently polled every 10 seconds."
+    },
+    {
+      "id": "US-006",
+      "title": "Filter and search repositories before adding them",
+      "priority": 6,
+      "passes": true,
+      "acceptanceCriteria": [
+        "User can search repositories by owner or name",
+        "Large repo lists remain easy to navigate",
+        "Filter updates do not lose current tracked selections",
+        "UI makes it obvious when no search results match"
+      ],
+      "notes": "Implemented with a searchable repo grid backed by deferred filtering."
+    },
+    {
+      "id": "US-007",
+      "title": "Show workflow history and richer pipeline metadata",
+      "priority": 7,
+      "passes": true,
+      "acceptanceCriteria": [
+        "Card can show recent workflow runs beyond the single latest run",
+        "User can see workflow name, event type, branch, and last completion result",
+        "Recent failures remain visible even when a new run is queued",
+        "Data remains readable on mobile and desktop"
+      ],
+      "notes": "Cards now show recent runs, event type, branch, live status, and last completed state."
+    },
+    {
+      "id": "US-008",
+      "title": "Persist tracked repositories locally in the browser",
+      "priority": 8,
+      "passes": true,
+      "acceptanceCriteria": [
+        "Tracked repositories persist between page reloads in the same browser",
+        "Selections can be updated without a backend datastore",
+        "User can remove or re-add tracked repositories without losing local state consistency",
+        "No database setup is required for local development"
+      ],
+      "notes": "Implemented with browser localStorage by request; cross-device sync is intentionally deferred."
+    },
+    {
+      "id": "US-009",
+      "title": "Support near real-time updates without polling",
+      "priority": 9,
+      "passes": true,
+      "acceptanceCriteria": [
+        "Running workflow status updates faster than the current polling interval",
+        "Dashboard does not require constant manual refresh",
+        "Update mechanism scales to multiple tracked repositories",
+        "Fallback behavior exists when real-time transport is unavailable"
+      ],
+      "notes": "Implemented with server-sent events and a server-side refresh loop; webhook push can be a later optimization."
+    },
+    {
+      "id": "US-010",
+      "title": "Surface actionable notifications for failures",
+      "priority": 10,
+      "passes": true,
+      "acceptanceCriteria": [
+        "User can identify newly failed pipelines immediately",
+        "Failure states are visually prioritized over healthy states",
+        "Notification behavior avoids noisy repeat alerts",
+        "User can jump directly from a notification to the failing run"
+      ],
+      "notes": "New failures raise in-app alerts, optional browser notifications, and failed repos are visually promoted."
+    }
+  ]
+}

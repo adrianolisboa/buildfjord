@@ -1,10 +1,22 @@
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { sessionCookie } from "@/lib/session";
+import { LOCAL_GITHUB_SESSION_KEY } from "@/lib/local-client-storage";
 
-export async function GET(request: Request) {
-  const store = await cookies();
-  store.delete(sessionCookie.name);
-
-  return NextResponse.redirect(new URL("/", request.url));
+export async function GET() {
+  return new NextResponse(
+    `<!doctype html>
+    <html lang="en">
+      <body>
+        <script>
+          window.localStorage.removeItem(${JSON.stringify(LOCAL_GITHUB_SESSION_KEY)});
+          window.location.replace("/");
+        </script>
+      </body>
+    </html>`,
+    {
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
+    },
+  );
 }

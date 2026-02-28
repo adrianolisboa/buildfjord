@@ -1,12 +1,21 @@
 {
   "name": "buildfjord",
   "version": "0.1.0",
+  "description": "A local-first GitHub Actions dashboard for tracking the repositories that matter right now.",
   "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adrianolisboa/buildfjord.git"
+  },
+  "homepage": "https://github.com/adrianolisboa/buildfjord",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "next": "16.1.6",
@@ -21,6 +30,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.0.18"
   }
 }

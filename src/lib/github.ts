@@ -1,6 +1,5 @@
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { readSessionToken, sessionCookie } from "@/lib/session";
+import type { RepoStatusSnapshot, RepositorySummary, WorkflowSnapshot } from "@/lib/dashboard-types";
 
 type GitHubRepo = {
   full_name: string;
@@ -27,19 +26,16 @@ type WorkflowRun = {
   head_branch: string | null;
 };
 
-export async function getGitHubSession() {
-  const store = await cookies();
-  const token = store.get(sessionCookie.name)?.value;
-
-  return readSessionToken(token);
-}
+type AuthenticatedSession = {
+  accessToken: string;
+};
 
 export async function githubRequest<T>(path: string, token: string) {
   const response = await fetch(`https://api.github.com${path}`, {
     headers: {
       Accept: "application/vnd.github+json",
       Authorization: `Bearer ${token}`,
-      "User-Agent": "ci-pulse-dashboard",
+      "User-Agent": "buildfjord",
       "X-GitHub-Api-Version": "2022-11-28",
     },
     cache: "no-store",
@@ -53,14 +49,30 @@ export async function githubRequest<T>(path: string, token: string) {
   return (await response.json()) as T;
 }
 
-export async function requireGitHubSession() {
-  const session = await getGitHubSession();
+function readAccessTokenFromRequest(request: Request) {
+  const authorization = request.headers.get("authorization");
 
-  if (!session) {
+  if (authorization?.startsWith("Bearer ")) {
+    return authorization.slice("Bearer ".length).trim();
+  }
+
+  const tokenFromQuery = new URL(request.url).searchParams.get("token");
+
+  if (tokenFromQuery) {
+    return tokenFromQuery.trim();
+  }
+
+  return null;
+}
+
+export async function requireGitHubSession(request: Request): Promise<AuthenticatedSession | null> {
+  const accessToken = readAccessTokenFromRequest(request);
+
+  if (!accessToken) {
     return null;
   }
 
-  return session;
+  return { accessToken };
 }
 
 export function unauthorizedResponse() {
@@ -73,7 +85,7 @@ export async function listRepositories(token: string) {
     token,
   );
 
-  return repos.map((repo) => ({
+  return repos.map((repo): RepositorySummary => ({
     id: repo.full_name,
     name: repo.name,
     fullName: repo.full_name,
@@ -88,17 +100,28 @@ function isActiveStatus(status: string) {
   return ["queued", "in_progress", "pending", "requested", "waiting"].includes(status);
 }
 
-function toUiStatus(run: WorkflowRun | null) {
+function isFailedConclusion(conclusion: string | null) {
+  return ["failure", "timed_out", "startup_failure", "action_required"].includes(conclusion ?? "");
+}
+
+function isCancelledConclusion(conclusion: string | null) {
+  return ["cancelled", "stale", "skipped"].includes(conclusion ?? "");
+}
+
+function toUiStatus(run: WorkflowRun | null): WorkflowSnapshot {
   if (!run) {
     return {
+      id: null,
       state: "idle" as const,
       label: "No runs found",
       workflow: null,
       url: null,
       updatedAt: null,
+      createdAt: null,
       branch: null,
       event: null,
       runNumber: null,
+      isRunning: false,
     };
   }
 
@@ -107,13 +130,14 @@ function toUiStatus(run: WorkflowRun | null) {
     ? "running"
     : run.conclusion === "success"
       ? "success"
-      : run.conclusion === "failure" || run.conclusion === "timed_out" || run.conclusion === "startup_failure"
+      : isFailedConclusion(run.conclusion)
         ? "failed"
-        : run.conclusion === "cancelled" || run.conclusion === "stale"
+        : isCancelledConclusion(run.conclusion)
           ? "cancelled"
           : "neutral";
 
   return {
+    id: run.id,
     state,
     label: isRunning
       ? `Running · ${run.status.replace("_", " ")}`
@@ -123,10 +147,16 @@ function toUiStatus(run: WorkflowRun | null) {
     workflow: run.name ?? run.display_title,
     url: run.html_url,
     updatedAt: run.updated_at,
+    createdAt: run.created_at,
     branch: run.head_branch,
     event: run.event,
     runNumber: run.run_number,
+    isRunning,
   };
+}
+
+function getLatestCompletedRun(runs: WorkflowRun[]) {
+  return runs.find((run) => !isActiveStatus(run.status)) ?? null;
 }
 
 export async function getRepositoryStatuses(token: string, repos: string[]) {
@@ -145,22 +175,25 @@ export async function getRepositoryStatuses(token: string, repos: string[]) {
 
       try {
         const data = await githubRequest<{ workflow_runs: WorkflowRun[] }>(
-          `/repos/${owner}/${repo}/actions/runs?per_page=8`,
+          `/repos/${owner}/${repo}/actions/runs?per_page=12`,
           token,
         );
         const latest = data.workflow_runs[0] ?? null;
         const activeRun = data.workflow_runs.find((run) => isActiveStatus(run.status)) ?? latest;
+        const latestCompleted = getLatestCompletedRun(data.workflow_runs);
+        const recentRuns = data.workflow_runs.slice(0, 5).map((run) => toUiStatus(run));
 
         return {
           repo: repoFullName,
           status: toUiStatus(activeRun),
-          latestCompleted: toUiStatus(latest),
-        };
+          latestCompleted: toUiStatus(latestCompleted),
+          recentRuns,
+        } satisfies RepoStatusSnapshot;
       } catch (error) {
         return {
           repo: repoFullName,
           error: error instanceof Error ? error.message : "Unable to load workflow runs.",
-        };
+        } satisfies RepoStatusSnapshot;
       }
     }),
   );

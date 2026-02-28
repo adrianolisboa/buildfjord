@@ -28,9 +28,18 @@
 
 html {
   background:
+    linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
     radial-gradient(circle at top right, rgba(14, 165, 233, 0.18), transparent 30%),
     radial-gradient(circle at top left, rgba(249, 115, 22, 0.2), transparent 35%),
     linear-gradient(180deg, #020617 0%, #111827 55%, #020617 100%);
+  background-size:
+    48px 48px,
+    48px 48px,
+    auto,
+    auto,
+    auto;
+  background-attachment: fixed;
 }
 
 body {
@@ -38,6 +47,7 @@ body {
   color: var(--foreground);
   font-family: var(--font-space-grotesk), sans-serif;
   min-height: 100vh;
+  line-height: 1.5;
 }
 
 a,
@@ -56,15 +66,44 @@ button {
   color: #fff7ed;
 }
 
+*:focus-visible {
+  outline: 2px solid rgba(251, 146, 60, 0.78);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.34);
+  background-clip: padding-box;
+}
+
 .panel {
   background: linear-gradient(180deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.74));
   border: 1px solid var(--panel-border);
   box-shadow: var(--shadow);
   backdrop-filter: blur(22px);
+  position: relative;
+  overflow: hidden;
 }
 
 .glass {
   background: linear-gradient(180deg, rgba(30, 41, 59, 0.62), rgba(15, 23, 42, 0.5));
   border: 1px solid rgba(148, 163, 184, 0.14);
   backdrop-filter: blur(18px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
