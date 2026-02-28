@@ -190,6 +190,10 @@ export function DashboardShell() {
     }
   });
 
+  function dismissAlert(id: string) {
+    setAlerts((current) => current.filter((item) => item.id !== id));
+  }
+
   const applySnapshot = useEffectEvent((items: RepoStatusSnapshot[], sentAt?: string) => {
     const next: Record<string, RepoStatusSnapshot> = {};
 
@@ -660,7 +664,17 @@ export function DashboardShell() {
               key={alert.id}
               className="pointer-events-auto rounded-3xl border border-rose-300/20 bg-rose-300/12 px-4 py-4 shadow-[0_22px_60px_rgba(15,23,42,0.45)] backdrop-blur"
             >
-              <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-rose-100/75">Pipeline failure</p>
+              <div className="flex items-start justify-between gap-3">
+                <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-rose-100/75">Pipeline failure</p>
+                <button
+                  aria-label="Dismiss pipeline failure alert"
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-rose-200/15 text-sm text-rose-100/80 hover:border-rose-200/25 hover:bg-rose-200/10 hover:text-rose-50"
+                  onClick={() => dismissAlert(alert.id)}
+                  type="button"
+                >
+                  X
+                </button>
+              </div>
               <p className="mt-2 text-sm text-rose-50">{alert.message}</p>
               {alert.url ? (
                 <Link
@@ -749,7 +763,7 @@ export function DashboardShell() {
                 </button>
               </div>
             ) : (
-              <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              <div className="mt-5 grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
                 {visibleRepoCards.map((repo) => {
                   const item = statuses[repo.fullName];
                   const status = item?.status;
@@ -759,7 +773,7 @@ export function DashboardShell() {
                   return (
                     <article
                       key={repo.fullName}
-                      className={`glass relative rounded-[1.75rem] p-5 hover:-translate-y-1 hover:border-white/20 ${
+                      className={`glass relative flex h-full flex-col rounded-[1.75rem] p-5 hover:-translate-y-1 hover:border-white/20 ${
                         status?.state === "failed" ? "ring-1 ring-rose-300/20" : ""
                       }`}
                     >
@@ -820,19 +834,19 @@ export function DashboardShell() {
                           <div className="mt-5 space-y-3 text-sm text-slate-300">
                             <div className="flex items-start justify-between gap-3">
                               <span className="text-slate-500">Live workflow</span>
-                              <span className="max-w-[68%] text-right text-white [overflow-wrap:anywhere]">
+                              <span className="max-w-[68%] text-right text-white [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [overflow-wrap:anywhere] overflow-hidden">
                                 {status?.workflow ?? "No workflow run"}
                               </span>
                             </div>
                             <div className="flex items-start justify-between gap-3">
                               <span className="text-slate-500">Branch</span>
-                              <span className="max-w-[68%] text-right text-white [overflow-wrap:anywhere]">
+                              <span className="max-w-[68%] text-right text-white [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [overflow-wrap:anywhere] overflow-hidden">
                                 {status?.branch ?? "No branch data"}
                               </span>
                             </div>
                             <div className="flex items-start justify-between gap-3">
                               <span className="text-slate-500">Triggered by</span>
-                              <span className="max-w-[68%] text-right text-white [overflow-wrap:anywhere]">
+                              <span className="max-w-[68%] text-right text-white [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] [overflow-wrap:anywhere] overflow-hidden">
                                 {status?.event ?? "N/A"}
                               </span>
                             </div>
@@ -850,7 +864,7 @@ export function DashboardShell() {
                             </div>
                           </div>
 
-                          <div className="mt-5 rounded-3xl border border-white/8 bg-black/15 p-4">
+                          <div className="mt-5 flex min-h-[17.5rem] flex-1 flex-col rounded-3xl border border-white/8 bg-black/15 p-4">
                             <div className="flex items-center justify-between gap-3">
                               <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-slate-500">
                                 Recent runs
@@ -866,21 +880,24 @@ export function DashboardShell() {
                                 </Link>
                               ) : null}
                             </div>
-                            <div className="mt-3 space-y-2">
+                            <div className="mt-3 flex-1 space-y-2">
                               {recentRuns.length > 0 ? (
                                 recentRuns.slice(0, 3).map((run) => (
                                   <Link
                                     key={`${repo.fullName}-${run.id ?? run.runNumber ?? run.updatedAt ?? "run"}`}
-                                    className="flex items-start justify-between gap-3 rounded-2xl border border-white/6 px-3 py-3 hover:border-white/12 hover:bg-white/5"
+                                    className="flex min-h-[5.25rem] items-start justify-between gap-3 rounded-2xl border border-white/6 px-3 py-3 hover:border-white/12 hover:bg-white/5"
                                     href={run.url ?? repo.url}
                                     rel="noreferrer"
                                     target="_blank"
                                   >
-                                    <div className="min-w-0">
+                                    <div className="min-w-0 flex-1">
                                       <p className="truncate text-sm font-medium text-white">
                                         {run.workflow ?? "Unnamed workflow"}
                                       </p>
-                                      <p className="mt-1 text-xs leading-5 text-slate-400 [overflow-wrap:anywhere]">
+                                      <p
+                                        className="mt-1 truncate text-xs leading-5 text-slate-400"
+                                        title={`#${run.runNumber ?? "?"} • ${run.event ?? "manual"} • ${run.branch ?? "unknown"}`}
+                                      >
                                         #{run.runNumber ?? "?"} • {run.event ?? "manual"} • {run.branch ?? "unknown"}
                                       </p>
                                     </div>
