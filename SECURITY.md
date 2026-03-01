@@ -16,14 +16,14 @@ should be reported.
 
 Do not open a public GitHub issue for security-sensitive reports.
 
-Instead, contact the maintainer directly and include:
+Instead, contact the maintainer through [adrianolisboa.com](https://adrianolisboa.com) and include:
 
 - a clear description of the issue
 - impact and affected area
 - reproduction steps
 - any suggested mitigation
 
-Until a private security contact address is added, use a direct maintainer contact path and avoid public disclosure before a fix is available.
+Use that private contact path and avoid public disclosure before a fix is available.
 
 ## Security Expectations
 

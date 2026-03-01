@@ -16,7 +16,18 @@ npm install
 cp .env.example .env.local
 ```
 
-Add your GitHub OAuth app credentials to `.env.local`.
+Use this callback URL in GitHub Developer Settings:
+
+```bash
+http://localhost:3000/api/auth/github/callback
+```
+
+Then add these values to `.env.local`:
+
+```bash
+GITHUB_CLIENT_ID=your_real_client_id
+GITHUB_CLIENT_SECRET=your_real_client_secret
+```
 
 3. Start the app:
 

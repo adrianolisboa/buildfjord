@@ -97,18 +97,18 @@ Buildfjord includes:
 - `public` for repo and product assets
 - `.github` for CI and repository automation
 
-## Public Readiness Status
+## Deployment Notes
 
-The project is substantially closer to public-ready now:
+Buildfjord is ready for local use and early deployment:
 
 - MIT licensed
 - contributor docs and templates added
 - server-side session handling in place
 - baseline UI and domain tests in place
 
-The main remaining production concern is replacing the local file-backed session store with a shared deployment-ready session backend when you move beyond a single-instance setup.
+The main infrastructure limitation today is the local file-backed session store. It works well for one instance, but it should be replaced with a shared session backend before you run multiple instances.
 
-## Friendly Notes
+## Things To Know
 
 - The GitHub OAuth app is only needed once per local setup
 - The callback URL must match exactly

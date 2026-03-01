@@ -7,6 +7,7 @@
 
 - [ ] `npm run ci:check`
 - [ ] Screenshots added for UI changes
+- [ ] Docs updated if setup, behavior, or public-facing copy changed
 
 ## Risks
 

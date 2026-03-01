@@ -578,7 +578,7 @@ export function DashboardShell() {
                     No database
                   </span>
                   <span className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-300">
-                    No OAuth app setup
+                    Server-managed token
                   </span>
                   <span className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-300">
                     Ready in minutes
@@ -651,7 +651,7 @@ export function DashboardShell() {
               href="/api/auth/github/login"
             >
               Login With GitHub
-              <span className="font-mono text-xs uppercase tracking-[0.25em] text-orange-100/70">local session</span>
+              <span className="font-mono text-xs uppercase tracking-[0.25em] text-orange-100/70">OAuth app flow</span>
             </a>
           )}
         </div>
@@ -1060,16 +1060,23 @@ export function DashboardShell() {
               <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-orange-200/80">Step 2</p>
               <p className="mt-2 text-sm font-semibold text-white">Set the callback URL</p>
               <p className="mt-2 text-sm leading-6 text-slate-400">
-                Use{" "}
-                <span className="font-mono text-orange-200">http://localhost:3000/api/auth/github/callback</span>.
+                Use this callback URL:
+              </p>
+              <p className="mt-2 font-mono text-xs leading-6 text-orange-200 [overflow-wrap:anywhere]">
+                http://localhost:3000/api/auth/github/callback
               </p>
             </div>
             <div className="rounded-3xl border border-white/8 bg-black/15 px-4 py-4">
               <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-orange-200/80">Step 3</p>
               <p className="mt-2 text-sm font-semibold text-white">Add your client keys locally</p>
               <p className="mt-2 text-sm leading-6 text-slate-400">
-                Put <span className="font-mono text-orange-200">GITHUB_CLIENT_ID</span> and{" "}
-                <span className="font-mono text-orange-200">GITHUB_CLIENT_SECRET</span> in your local env, then log in.
+                Add these values to your local env, then log in.
+              </p>
+              <p className="mt-2 font-mono text-xs leading-6 text-orange-200 [overflow-wrap:anywhere]">
+                GITHUB_CLIENT_ID
+              </p>
+              <p className="font-mono text-xs leading-6 text-orange-200 [overflow-wrap:anywhere]">
+                GITHUB_CLIENT_SECRET
               </p>
             </div>
           </div>
@@ -1084,8 +1091,8 @@ export function DashboardShell() {
           <div className="max-w-2xl">
             <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-slate-500">Buildfjord</p>
             <p className="mt-3 text-sm leading-7 text-slate-300">
-              Local-first workflow signal for GitHub Actions. No trackers, no database, and a tighter path from broken
-              pipeline to action.
+              Local-first workflow signal for GitHub Actions. No analytics tracking, no database, and a tighter path
+              from broken pipeline to action.
             </p>
           </div>
           <div className="text-left sm:text-right">
